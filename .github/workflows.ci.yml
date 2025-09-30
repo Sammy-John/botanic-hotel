@@ -1,0 +1,135 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [ main, r1-public, r2-backoffice ]
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '20'
+  # Where your static site is served from after "npm run build"
+  SITE_DIR: dist
+  # Pages to test (adjust if your routes differ)
+  TEST_URLS: |
+    http://127.0.0.1:4173/
+    http://127.0.0.1:4173/rooms
+    http://127.0.0.1:4173/booking
+    http://127.0.0.1:4173/contact
+
+jobs:
+  lint:
+    name: Lint (HTML/CSS/JS)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install deps (if package.json exists)
+        run: |
+          if [ -f package.json ]; then
+            npm ci --ignore-scripts || npm i --no-fund --no-audit
+          fi
+
+      - name: Lint HTML with htmlhint
+        run: npx -y htmlhint "**/*.html"
+      
+      - name: Lint CSS with stylelint
+        run: npx -y stylelint "**/*.{css,scss}" --allow-empty-input
+
+      - name: Lint JS/TS with eslint
+        run: npx -y eslint . --ext .js,.jsx,.ts,.tsx --max-warnings=0
+
+  lighthouse:
+    name: Lighthouse (mobile) + Budgets
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install deps & build (if package.json exists)
+        run: |
+          if [ -f package.json ]; then
+            npm ci --ignore-scripts || npm i --no-fund --no-audit
+            # Build if script exists
+            if npm run | grep -q "build"; then
+              npm run build
+            fi
+          fi
+          # Fallback: if no build, serve / (root)
+          if [ ! -d "$SITE_DIR" ]; then
+            echo "Dist folder $SITE_DIR not found; serving repo root as static site."
+            echo "SITE_DIR=." >> $GITHUB_ENV
+          fi
+
+      - name: Start static server
+        run: |
+          npx -y http-server "$SITE_DIR" -p 4173 -s &>/dev/null &
+          npx -y wait-on "http://127.0.0.1:4173"
+
+      - name: Lighthouse CI (assert ≥90 + budgets)
+        uses: treosh/lighthouse-ci-action@v11
+        with:
+          urls: ${{ env.TEST_URLS }}
+          configPath: ./docs/qa/.lighthouserc.json
+          uploadArtifacts: true
+          temporaryPublicStorage: false
+
+  accessibility:
+    name: Accessibility (axe-core)
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install deps & build (if package.json exists)
+        run: |
+          if [ -f package.json ]; then
+            npm ci --ignore-scripts || npm i --no-fund --no-audit
+            if npm run | grep -q "build"; then
+              npm run build
+            fi
+          fi
+          if [ ! -d "$SITE_DIR" ]; then
+            echo "SITE_DIR=." >> $GITHUB_ENV
+          fi
+
+      - name: Start static server
+        run: |
+          npx -y http-server "$SITE_DIR" -p 4173 -s &>/dev/null &
+          npx -y wait-on "http://127.0.0.1:4173"
+
+      - name: Run axe on key pages (fail on serious/critical)
+        run: |
+          PAGES="${{ env.TEST_URLS }}"
+          EXIT=0
+          # --exit 2 makes axe exit non-zero if any violations found
+          for URL in $PAGES; do
+            echo "Scanning $URL"
+            npx -y @axe-core/cli "$URL" \
+              --tags wcag2a,wcag2aa,best-practice \
+              --exit 2 || EXIT=$?
+          done
+          if [ "$EXIT" -ne 0 ]; then
+            echo "axe-core found serious/critical violations."; exit 1
+          fi

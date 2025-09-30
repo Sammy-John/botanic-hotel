@@ -1,0 +1,24 @@
+{
+  "ci": {
+    "collect": {
+      "numberOfRuns": 1,
+      "settings": {
+        "preset": "mobile",
+        "formFactor": "mobile",
+        "screenEmulation": { "mobile": true }
+      }
+    },
+    "assert": {
+      "assertions": {
+        "categories:performance": ["error", { "minScore": 0.90 }]
+      }
+    },
+    "upload": {
+      "target": "filesystem"
+    }
+  },
+  "budgets": [
+    { "path": "/",        "resourceSizes": [ { "resourceType": "total", "budget": 180 } ] },
+    { "path": "/booking", "resourceSizes": [ { "resourceType": "total", "budget": 120 } ] }
+  ]
+}
