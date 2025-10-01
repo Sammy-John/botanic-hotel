@@ -11,15 +11,15 @@ This is the setup work you must complete before and during development. Treat it
 ---
 
 ## 🔀 Branch Setup  
-- [ ] Create **`main`** branch → clean, portfolio-ready code.  
-- [ ] Create **`r1-public`** branch → public-facing site (Home, Rooms, Booking, Contact).  
-- [ ] Create **`r2-backoffice`** branch → admin/back-office features (Django, Stripe, DB).  
-- [ ] Always create new feature branches off `r1-public` or `r2-backoffice` and merge back in.  
+- [x] Create **`main`** branch → clean, portfolio-ready code.  
+- [x] Create **`r1-public`** branch → public-facing site (Home, Rooms, Booking, Contact).  
+- [x] Create **`r2-backoffice`** branch → admin/back-office features (Django, Stripe, DB).  
+- [x] Always create new feature branches off `r1-public` or `r2-backoffice` and merge back in.  
 
 ---
 
 ## 🏷️ Labels  
-- [ ] Add GitHub labels for issues/PRs:  
+- [x] Add GitHub labels for issues/PRs:  
   - `a11y` → Accessibility  
   - `perf` → Performance  
   - `seo` → Search Engine Optimisation  
@@ -32,25 +32,25 @@ This is the setup work you must complete before and during development. Treat it
 ---
 
 ## ✅ Continuous Integration (CI)  
-- [ ] Add **HTML, CSS, JS linting** check.  
-- [ ] Add **Lighthouse (mobile) performance test**:  
+- [x] Add **HTML, CSS, JS linting** check.  
+- [x] Add **Lighthouse (mobile) performance test**:  
   - Fail build if score < **90**.  
   - Enforce budgets (e.g., Home ≤ 180 KB critical, Booking ≤ 120 KB critical).  
-- [ ] Add **axe-core accessibility scan**:  
+- [x] Add **axe-core accessibility scan**:  
   - Fail build if any **critical/serious** issues found.  
 
 ---
 
 ## 📂 Documentation Folders  
-- [ ] Create `/docs/spec/` → Specs & requirements.  
-- [ ] Create `/docs/qa/` → Test plans, screenshots, Lighthouse/axe reports.  
-- [ ] Create `/docs/architecture/` → Diagrams, ERDs, system decisions.  
-- [ ] Create `/docs/ops/` → Deployment notes, configs, monitoring info.  
+- [x] Create `/docs/spec/` → Specs & requirements.  
+- [x] Create `/docs/qa/` → Test plans, screenshots, Lighthouse/axe reports.  
+- [x] Create `/docs/architecture/` → Diagrams, ERDs, system decisions.  
+- [x] Create `/docs/ops/` → Deployment notes, configs, monitoring info.  
 
 ---
 
 ## 📋 Definition of Ready (DoR) & Done (DoD)  
-- [ ] **Add to README**:  
+- [x] **Add to README**:  
   - **DoR**: Every story/PR has clear **acceptance criteria** + design reference.  
   - **DoD**:  
     - axe-core = **0 critical/serious issues**  
@@ -68,16 +68,46 @@ This is the setup work you must complete before and during development. Treat it
 
 ---
 
-## R1 — Public MVP (static, portfolio edition)
+## 🌐 R1 — Public MVP (Static, Portfolio Edition)
 
-### R1.1 Information Architecture & Design Tokens
-**Tasks**
-- Scaffold `/src` and pages: `index.html`, `rooms.html`, `booking.html`, `contact.html`, `success.html`, `contact-success.html`
-- Create `/styles/tokens.css` (colors, spacing, radius, typography) and `/styles/main.css`
-- Add semantic landmarks and **Skip to content** link
+### 📑 R1.1 Information Architecture & Design Tokens
 
-**Exit criteria**
-- All pages render with tokens; keyboard can reach `main` via skip link
+This step sets up the **public site skeleton** with consistent design tokens and basic accessibility landmarks.
+
+---
+
+#### 🛠️ Tasks
+- [ ] Scaffold `/src` folder with base pages:
+  - `index.html`
+  - `rooms.html`
+  - `booking.html`
+  - `contact.html`
+  - `success.html` (booking confirmation)
+  - `contact-success.html` (contact form confirmation)
+- [ ] Create `/styles/tokens.css`:
+  - Define **colors, spacing, border radius, typography** tokens
+  - Keep values reusable and consistent across pages
+- [ ] Create `/styles/main.css`:
+  - Import `tokens.css`
+  - Add base resets, global styles, and layout rules
+- [ ] Add **semantic landmarks** (`<header>`, `<main>`, `<footer>`, `<nav>`)
+- [ ] Add a **Skip to content** link at top of each page
+
+---
+
+#### ✅ Exit Criteria
+- [ ] All pages render correctly and use `tokens.css` values  
+- [ ] CSS tokens drive **consistent typography and spacing**  
+- [ ] **Skip to content** link is present and focusable via keyboard  
+- [ ] Keyboard navigation reaches `<main>` landmark without issue  
+
+---
+
+⚡ Once complete, you’ll have a working **skeleton site**:  
+- Pages exist and are linked  
+- Tokens centralise your design rules  
+- Accessibility baseline (skip link + landmarks) is in place  
+
 
 ---
 
